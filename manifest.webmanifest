@@ -1,0 +1,9 @@
+{
+  "name": "Pi World Marketplace",
+  "short_name": "Pi World",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf8fd",
+  "theme_color": "#5423a8",
+  "description": "Trilingual Pi community marketplace concept."
+}

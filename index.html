@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5423a8">
+  <meta name="description" content="Pi World — a trilingual community marketplace concept for the Pi ecosystem.">
+  <title>Pi World — Pi Marketplace</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Pi World home">
+        <span class="brand-mark">π</span><span>Pi <b>World</b></span>
+      </a>
+      <div class="header-actions">
+        <select id="language" aria-label="Language">
+          <option value="ku">کوردی</option><option value="en">English</option><option value="ar">العربية</option>
+        </select>
+        <button id="connectBtn" class="connect-btn">Connect Pi</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow" data-i18n="eyebrow">COMMUNITY MARKETPLACE</div>
+          <h1 data-i18n="heroTitle">Trade with the power of Pi.</h1>
+          <p data-i18n="heroText">Discover useful products and services offered by the Pi community.</p>
+          <a class="primary-cta" href="#market" data-i18n="explore">Explore marketplace <span>↗</span></a>
+        </div>
+        <div class="hero-orb"><div class="orb-inner">π</div><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span></div>
+        <div class="hero-foot"><span class="live-dot"></span><span data-i18n="community">Built for the Pi community</span><span class="hero-pi">π WORLD</span></div>
+      </section>
+
+      <section class="stats" aria-label="Marketplace highlights">
+        <div><strong id="listingCount">06</strong><span data-i18n="listings">Sample listings</span></div>
+        <div><strong>3</strong><span data-i18n="languages">Languages</span></div>
+        <div><strong>π</strong><span data-i18n="piNative">Pi-focused</span></div>
+      </section>
+
+      <section id="market" class="market-section">
+        <div class="section-heading">
+          <div><div class="eyebrow purple" data-i18n="discover">DISCOVER</div><h2 data-i18n="marketTitle">Marketplace</h2></div>
+          <button id="sellBtn" class="sell-btn" data-i18n="sellItem">＋ List an item</button>
+        </div>
+        <div class="toolbar">
+          <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" data-i18n-placeholder="search" placeholder="Search products or services…"></label>
+          <select id="categoryFilter" aria-label="Category">
+            <option value="all" data-i18n="allCategories">All categories</option>
+            <option value="electronics" data-i18n="electronics">Electronics</option>
+            <option value="home" data-i18n="home">Home</option>
+            <option value="services" data-i18n="services">Services</option>
+            <option value="fashion" data-i18n="fashion">Fashion</option>
+          </select>
+        </div>
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <section class="how-section">
+        <div class="eyebrow purple" data-i18n="simple">SIMPLE & COMMUNITY-POWERED</div>
+        <h2 data-i18n="howTitle">A better way to discover Pi utility.</h2>
+        <div class="steps">
+          <article><span>01</span><h3 data-i18n="step1Title">Discover</h3><p data-i18n="step1Text">Browse products and services shared by community members.</p></article>
+          <article><span>02</span><h3 data-i18n="step2Title">Connect</h3><p data-i18n="step2Text">Contact the seller and agree on the details directly.</p></article>
+          <article><span>03</span><h3 data-i18n="step3Title">Pay with Pi</h3><p data-i18n="step3Text">Use Pi payments when the app is configured and approved.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer><div class="brand footer-brand"><span class="brand-mark">π</span><span>Pi <b>World</b></span></div><p data-i18n="footer">A community marketplace concept. Verify every seller and transaction independently.</p><span>© <span id="year"></span> Pi World</span></footer>
+  </div>
+
+  <dialog id="listingDialog" class="modal">
+    <form id="listingForm" method="dialog">
+      <button type="button" class="close" id="closeDialog" aria-label="Close">×</button>
+      <div class="eyebrow purple" data-i18n="communityListing">COMMUNITY LISTING</div>
+      <h2 data-i18n="newListing">Create a listing</h2>
+      <label><span data-i18n="itemName">Item name</span><input id="itemName" required maxlength="70"></label>
+      <label><span data-i18n="description">Description</span><textarea id="itemDescription" required maxlength="280" rows="3"></textarea></label>
+      <div class="form-row">
+        <label><span data-i18n="pricePi">Price (Pi)</span><input id="itemPrice" type="number" min="0.01" step="0.01" required></label>
+        <label><span data-i18n="category">Category</span><select id="itemCategory"><option value="electronics">Electronics</option><option value="home">Home</option><option value="services">Services</option><option value="fashion">Fashion</option></select></label>
+      </div>
+      <label><span data-i18n="contact">Contact (username / link)</span><input id="itemContact" required maxlength="100" placeholder="@username or https://…"></label>
+      <button class="primary-cta submit-listing" type="submit" data-i18n="publish">Publish listing</button>
+      <p class="form-note" data-i18n="listingNote">Demo mode: listings are saved only in this browser. A production app needs a secure backend.</p>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="modal detail-modal">
+    <button type="button" class="close" id="closeDetail" aria-label="Close">×</button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <div id="toast" role="status" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
