@@ -21,13 +21,81 @@ const $=s=>document.querySelector(s); let lang="en"; let user=null;
 const t=k=>translations[lang][k]||translations.en[k]||k;
 function applyLanguage(){lang=$("#language").value;document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));renderProducts();}
 function categoryName(cat){return t(cat)}
-function allProducts(){try{return [...products,...JSON.parse(localStorage.getItem("piworld-listings")||"[]")]}catch{return products}}
-function renderProducts(){const q=$("#searchInput").value.trim().toLowerCase(),cat=$("#categoryFilter").value;const filtered=allProducts().filter(p=>(cat==="all"||p.cat===cat)&&(`${p.title.en} ${p.title.ku} ${p.title.ar} ${p.desc.en} ${p.desc.ku} ${p.desc.ar}`).toLowerCase().includes(q));$("#listingCount").textContent=String(allProducts().length).padStart(2,"0");$("#productGrid").innerHTML=filtered.map(p=>`<article class="product-card" data-id="${p.id}"><div class="product-art"><span>${p.icon}</span><span class="category-tag">${categoryName(p.cat)}</span></div><div class="product-info"><h3>${esc(p.title[lang]||p.title.en)}</h3><p>${esc(p.desc[lang]||p.desc.en)}</p><div class="product-bottom"><span class="price">π ${esc(p.price)}</span><span class="view-link">${t("view")} ↗</span></div></div></article>`).join("")||`<p>${t("empty")}</p>`;document.querySelectorAll(".product-card").forEach(el=>el.addEventListener("click",()=>showDetails(el.dataset.id)));}
+let sharedProducts = [];
+
+const sampleProducts = products.map(p => ({
+  ...p,
+  sample: true
+}));
+
+function allProducts() {
+  return [...sampleProducts, ...sharedProducts];
+}
+function renderProducts(){const q=$("#searchInput").value.trim().toLowerCase(),cat=$("#categoryFilter").value;const filtered=allProducts().filter(p=>(cat==="all"||p.cat===cat)&&(`${p.title.en} ${p.title.ku} ${p.title.ar} ${p.desc.en} ${p.desc.ku} ${p.desc.ar}`).toLowerCase().includes(q));$("#listingCount").textContent=String(allProducts().length).padStart(2,"0");$("#productGrid").innerHTML=filtered.map(p=>`<article class="product-card" data-id="${p.id}"><div class="product-art"><span>${p.icon}</span><span class="category-tag">${categoryName(p.cat)}</span></div><div class="product-info"><h3>${esc(p.title[lang]||p.title.en)}</h3><p>${esc(p.desc[lang]||p.desc.en)}</p><div class="product-bottom"><span class="price">π ${esc(p.price)}</span><span class="view-link">${t("view")} ↗</span></div></div></article>`).join("")||`<p>${t("empty")}</p>`;document.querySelectorAll(".product-card").forEach(el=>el.addEventListener("click",()=>showDetails(el.dataset.id)));}async function loadListings() {
+  try {
+    const response = await fetch("/api/listings");
+    if (!response.ok) throw new Error("Failed to load listings");
+
+    sharedProducts = await response.json();
+    renderProducts();
+  } catch (error) {
+    console.error("Loading listings failed:", error);
+    toast("Could not load marketplace listings.");
+  }
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showDetails(id){const p=allProducts().find(x=>String(x.id)===String(id));if(!p)return;const contact=String(p.contact||"");const href=/^https?:\/\//i.test(contact)?contact:(contact.startsWith("@")?"https://t.me/"+encodeURIComponent(contact.slice(1)):"");$("#detailContent").innerHTML=`<div class="product-art" style="border-radius:15px">${p.icon}</div><h2>${esc(p.title[lang]||p.title.en)}</h2><p>${esc(p.desc[lang]||p.desc.en)}</p><div class="detail-price">π ${esc(p.price)}</div><p><b>${t("seller")}:</b> ${esc(contact||t("noContact"))}</p>${href?`<a class="contact-link" href="${esc(href)}" target="_blank" rel="noopener">${t("seller")} ↗</a>`:""}`;$("#detailDialog").showModal();}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3000);}
 async function connectPi(){if(!window.Pi){toast(t("demoAuth"));return;}try{window.Pi.init({version:"2.0",sandbox:true});const scopes=["username"];user=await window.Pi.authenticate(scopes,()=>{});$("#connectBtn").textContent=user?.user?.username||"Pi connected";toast(t("piReady"));}catch(e){toast("Pi authentication: "+(e.message||"cancelled"));}}
 $("#language").addEventListener("change",applyLanguage);$("#searchInput").addEventListener("input",renderProducts);$("#categoryFilter").addEventListener("change",renderProducts);$("#connectBtn").addEventListener("click",connectPi);
 $("#sellBtn").addEventListener("click",()=>$("#listingDialog").showModal());$("#closeDialog").addEventListener("click",()=>$("#listingDialog").close());$("#closeDetail").addEventListener("click",()=>$("#detailDialog").close());
-$("#listingForm").addEventListener("submit",e=>{e.preventDefault();const p={id:"u"+Date.now(),icon:"🛍️",title:{en:$("#itemName").value,ku:$("#itemName").value,ar:$("#itemName").value},desc:{en:$("#itemDescription").value,ku:$("#itemDescription").value,ar:$("#itemDescription").value},price:$("#itemPrice").value,cat:$("#itemCategory").value,contact:$("#itemContact").value};const saved=JSON.parse(localStorage.getItem("piworld-listings")||"[]");saved.unshift(p);localStorage.setItem("piworld-listings",JSON.stringify(saved));$("#listingDialog").close();e.target.reset();renderProducts();toast(t("added"));});
-$("#year").textContent=new Date().getFullYear();applyLanguage();
+$("#listingForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const p = {
+    title: $("#itemName").value.trim(),
+    description: $("#itemDescription").value.trim(),
+    price: $("#itemPrice").value,
+    category: $("#itemCategory").value,
+    contact: $("#itemContact").value.trim()
+  };
+
+  try {
+    const response = await fetch("/api/listings", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(p)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not save listing");
+    }
+
+    $("#listingDialog").close();
+    e.target.reset();
+
+    await loadListings();
+
+    toast(
+      lang === "ku"
+        ? "بابەتەکە بە سەرکەوتوویی بڵاوکرایەوە."
+        : lang === "ar"
+        ? "تم نشر الإعلان بنجاح."
+        : "Listing published successfully."
+    );
+
+  } catch (error) {
+    console.error("Saving listing failed:", error);
+    toast(
+      lang === "ku"
+        ? "هەڵەیەک ڕوویدا. تکایە دووبارە هەوڵ بدەرەوە."
+        : "Could not publish listing. Please try again."
+    );
+  }
+});
+
+$("#year").textContent=new Date().getFullYear();applyLanguage();loadListings();
