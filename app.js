@@ -49,69 +49,9 @@ function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("sh
 async function connectPi(){if(!window.Pi){toast(t("demoAuth"));return;}try{window.Pi.init({version:"2.0",sandbox:true});const scopes=["username"];user=await window.Pi.authenticate(scopes,()=>{});$("#connectBtn").textContent=user?.user?.username||"Pi connected";toast(t("piReady"));}catch(e){toast("Pi authentication: "+(e.message||"cancelled"));}}
 $("#language").addEventListener("change",applyLanguage);$("#searchInput").addEventListener("input",renderProducts);$("#categoryFilter").addEventListener("change",renderProducts);$("#connectBtn").addEventListener("click",connectPi);
 $("#sellBtn").addEventListener("click",()=>$("#listingDialog").showModal());$("#closeDialog").addEventListener("click",()=>$("#listingDialog").close());$("#closeDetail").addEventListener("click",()=>$("#detailDialog").close());
+
 $("#listingForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  const p = {
-    title: $("#itemName").value.trim(),
-    description: $("#itemDescription").value.trim(),
-    price: $("#itemPrice").value,
-    category: $("#itemCategory").value,
-    contact: $("#itemContact").value.trim()
-  };
-
-  try {
-    const response = await fetch("/api/listings", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(p)
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Could not save listing");
     }
-
-    $("#listingDialog").close();
-    e.target.reset();
-
-    await loadListings();
-
-    toast(
-      lang === "ku"
-        ? "بابەتەکە بە سەرکەوتوویی بڵاوکرایەوە."
-        : lang === "ar"
-        ? "تم نشر الإعلان بنجاح."
-        : "Listing published successfully."
-    );
-
-  } catch (error) {
-    console.error("Saving listing failed:", error);
-    toast(
-      lang === "ku"
-        ? "هەڵەیەک ڕوویدا. تکایە دووبارە هەوڵ بدەرەوە."
-        : "Could not publish listing. Please try again."
-    );
-  }
 });
-$("#itemImage").addEventListener("change", () => {
-  const file = $("#itemImage").files[0];
-  const preview = $("#imagePreview");
-
-  if (!file) {
-    preview.hidden = true;
-    return;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    toast("تکایە وێنە هەڵبژێرە");
-    return;
-  }
-
-  preview.src = URL.createObjectURL(file);
-  preview.hidden = false;
-});
-$("#year").textContent=new Date().getFullYear();applyLanguage();loadListings();
