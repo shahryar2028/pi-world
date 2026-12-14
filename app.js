@@ -30,8 +30,40 @@ const sampleProducts = products.map(p => ({
 
 function allProducts() {
   return [...sampleProducts, ...sharedProducts];
+
+function renderProducts(){
+  const q=$("#searchInput").value.trim().toLowerCase();
+  const cat=$("#categoryFilter").value;
+
+  const filtered=allProducts().filter(p=>
+    (cat==="all"||p.cat===cat)&&
+    (`${p.title.en} ${p.title.ku} ${p.title.ar} ${p.desc.en} ${p.desc.ku} ${p.desc.ar}`).toLowerCase().includes(q)
+  );
+
+  $("#listingCount").textContent=String(allProducts().length).padStart(2,"0");
+
+  $("#productGrid").innerHTML=filtered.map(p=>`
+    <article class="product-card" data-id="${p.id}">
+      <div class="product-art">
+        ${p.image ? `<img class="product-image" src="${esc(p.image)}" alt="${esc(p.title.en)}">` : `<span>${p.icon}</span>`}
+        <span class="category-tag">${categoryName(p.cat)}</span>
+      </div>
+      <div class="product-info">
+        <h3>${esc(p.title[lang]||p.title.en)}</h3>
+        <p>${esc(p.desc[lang]||p.desc.en)}</p>
+        <div class="product-bottom">
+          <span class="price">π ${esc(p.price)}</span>
+          <span class="view-link">${t("view")} ↗</span>
+        </div>
+      </div>
+    </article>
+  `).join("")||`<p>${t("empty")}</p>`;
+
+  document.querySelectorAll(".product-card").forEach(el=>
+    el.addEventListener("click",()=>showDetails(el.dataset.id))
+  );
 }
-function renderProducts(){const q=$("#searchInput").value.trim().toLowerCase(),cat=$("#categoryFilter").value;const filtered=allProducts().filter(p=>(cat==="all"||p.cat===cat)&&(`${p.title.en} ${p.title.ku} ${p.title.ar} ${p.desc.en} ${p.desc.ku} ${p.desc.ar}`).toLowerCase().includes(q));$("#listingCount").textContent=String(allProducts().length).padStart(2,"0");$("#productGrid").innerHTML=filtered.map(p=>`<article class="product-card" data-id="${p.id}"><div class="product-art"><span>${p.icon}</span><span class="category-tag">${categoryName(p.cat)}</span></div><div class="product-info"><h3>${esc(p.title[lang]||p.title.en)}</h3><p>${esc(p.desc[lang]||p.desc.en)}</p><div class="product-bottom"><span class="price">π ${esc(p.price)}</span><span class="view-link">${t("view")} ↗</span></div></div></article>`).join("")||`<p>${t("empty")}</p>`;document.querySelectorAll(".product-card").forEach(el=>el.addEventListener("click",()=>showDetails(el.dataset.id)));}async function loadListings() {
+async function loadListings() {
   try {
     const response = await fetch("/api/listings");
     if (!response.ok) throw new Error("Failed to load listings");
