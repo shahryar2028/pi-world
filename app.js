@@ -30,7 +30,7 @@ const sampleProducts = products.map(p => ({
 
 function allProducts() {
   return [...sampleProducts, ...sharedProducts];
-
+}
 function renderProducts(){
   const q=$("#searchInput").value.trim().toLowerCase();
   const cat=$("#categoryFilter").value;
@@ -76,7 +76,33 @@ async function loadListings() {
   }
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function showDetails(id){const p=allProducts().find(x=>String(x.id)===String(id));if(!p)return;const contact=String(p.contact||"");const href=/^https?:\/\//i.test(contact)?contact:(contact.startsWith("@")?"https://t.me/"+encodeURIComponent(contact.slice(1)):"");$("#detailContent").innerHTML=`<div class="product-art" style="border-radius:15px">${p.icon}</div><h2>${esc(p.title[lang]||p.title.en)}</h2><p>${esc(p.desc[lang]||p.desc.en)}</p><div class="detail-price">π ${esc(p.price)}</div><p><b>${t("seller")}:</b> ${esc(contact||t("noContact"))}</p>${href?`<a class="contact-link" href="${esc(href)}" target="_blank" rel="noopener">${t("seller")} ↗</a>`:""}`;$("#detailDialog").showModal();}
+  
+function showDetails(id){
+  const p=allProducts().find(x=>String(x.id)===String(id));
+  if(!p)return;
+
+  const contact=String(p.contact||"");
+  const href=/^https?:\/\//i.test(contact)
+    ? contact
+    : (contact.startsWith("@")
+      ? "https://t.me/"+encodeURIComponent(contact.slice(1))
+      : "");
+
+  $("#detailContent").innerHTML=`
+    ${p.image
+      ? `<img class="product-image" style="height:260px;border-radius:15px" src="${esc(p.image)}" alt="${esc(p.title.en)}">`
+      : `<div class="product-art" style="border-radius:15px">${p.icon}</div>`
+    }
+    <h2>${esc(p.title[lang]||p.title.en)}</h2>
+    <p>${esc(p.desc[lang]||p.desc.en)}</p>
+    <div class="detail-price">π ${esc(p.price)}</div>
+    <p><b>${t("seller")}:</b> ${esc(contact||t("noContact"))}</p>
+    ${href?`<a class="contact-link" href="${esc(href)}" target="_blank" rel="noopener">${t("seller")} ↗</a>`:""}
+  `;
+
+  $("#detailDialog").showModal();
+}
+
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3000);}
 async function connectPi(){if(!window.Pi){toast(t("demoAuth"));return;}try{window.Pi.init({version:"2.0",sandbox:true});const scopes=["username"];user=await window.Pi.authenticate(scopes,()=>{});$("#connectBtn").textContent=user?.user?.username||"Pi connected";toast(t("piReady"));}catch(e){toast("Pi authentication: "+(e.message||"cancelled"));}}
 $("#language").addEventListener("change",applyLanguage);$("#searchInput").addEventListener("input",renderProducts);$("#categoryFilter").addEventListener("change",renderProducts);$("#connectBtn").addEventListener("click",connectPi);
@@ -85,5 +111,98 @@ $("#sellBtn").addEventListener("click",()=>$("#listingDialog").showModal());$("#
 $("#listingForm").addEventListener("submit", async e => {
   e.preventDefault();
 
+  const file = $("#itemImage").files[0];
+  let imageUrl = "";
+
+  try {
+    if (file) {
+      if (!file.type.startsWith("image/")) {
+        throw new Error("Please select an image");
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("Image must be smaller than 10 MB");
+      }
+
+      const imageData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const uploadResponse = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          image: imageData,
+          filename: file.name,
+          mime: file.type
+        })
+      });
+
+      const uploadResult = await uploadResponse.json();
+
+      if (!uploadResponse.ok || !uploadResult.imageUrl) {
+        throw new Error(uploadResult.error || "Image upload failed");
+      }
+
+      imageUrl = uploadResult.imageUrl;
     }
+
+    const p = {
+      title: $("#itemName").value.trim(),
+      description: $("#itemDescription").value.trim(),
+      price: $("#itemPrice").value,
+      category: $("#itemCategory").value,
+      contact: $("#itemContact").value.trim(),
+      imageUrl
+    };
+
+    const response = await fetch("/api/listings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(p)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not save listing");
+    }
+
+    $("#listingDialog").close();
+    e.target.reset();
+    $("#imagePreview").hidden = true;
+
+    await loadListings();
+
+    toast("بابەتەکە بە سەرکەوتوویی بڵاوکرایەوە.");
+
+  } catch (error) {
+    console.error("Publishing listing failed:", error);
+    toast("هەڵە لە بارکردنی وێنە یان بڵاوکردنەوەی بابەت ڕوویدا.");
+  }
 });
+$("#itemImage").addEventListener("change", () => {
+  const file = $("#itemImage").files[0];
+  const preview = $("#imagePreview");
+
+  if (!file) {
+    preview.hidden = true;
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    toast("تکایە وێنە هەڵبژێرە");
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
+
+$("#year").textContent = new Date().getFullYear();
+
+applyLanguage();
+loadListings();
