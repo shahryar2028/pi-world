@@ -97,5 +97,21 @@ $("#listingForm").addEventListener("submit", async e => {
     );
   }
 });
+$("#itemImage").addEventListener("change", () => {
+  const file = $("#itemImage").files[0];
+  const preview = $("#imagePreview");
 
+  if (!file) {
+    preview.hidden = true;
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    toast("تکایە وێنە هەڵبژێرە");
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
 $("#year").textContent=new Date().getFullYear();applyLanguage();loadListings();
