@@ -86,6 +86,11 @@
         <label><span data-i18n="category">Category</span><select id="itemCategory"><option value="electronics">Electronics</option><option value="home">Home</option><option value="services">Services</option><option value="fashion">Fashion</option></select></label>
       </div>
       <label><span data-i18n="contact">Contact (username / link)</span><input id="itemContact" required maxlength="100" placeholder="@username or https://…"></label>
+      <label class="image-upload">
+  <span>وێنەی بەرهەم</span>
+  <input id="itemImage" type="file" accept="image/*">
+  <img id="imagePreview" class="image-preview" hidden>
+</label>
       <button class="primary-cta submit-listing" type="submit" data-i18n="publish">Publish listing</button>
       <p class="form-note" data-i18n="listingNote">Demo mode: listings are saved only in this browser. A production app needs a secure backend.</p>
     </form>
