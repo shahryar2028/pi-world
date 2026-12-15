@@ -177,12 +177,11 @@ $("#listingForm").addEventListener("submit", async e => {
 
     await loadListings();
 
-    toast(error.message || "Upload or publishing failed.");
+    toast("بابەتەکە بە سەرکەوتوویی بڵاوکرایەوە.");
 
   } catch (error) {
     console.error("Publishing listing failed:", error);
-    toast("هەڵە لە بارکردنی وێنە یان بڵاوکردنەوەی بابەت ڕوویدا.");
-  }
+    toast(error.message || "هەڵە لە بڵاوکردنەوەی بابەت.");
 });
 $("#itemImage").addEventListener("change", () => {
   const file = $("#itemImage").files[0];
