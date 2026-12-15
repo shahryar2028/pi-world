@@ -177,7 +177,7 @@ $("#listingForm").addEventListener("submit", async e => {
 
     await loadListings();
 
-    toast("بابەتەکە بە سەرکەوتوویی بڵاوکرایەوە.");
+    toast(error.message || "Upload or publishing failed.");
 
   } catch (error) {
     console.error("Publishing listing failed:", error);
