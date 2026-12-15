@@ -179,10 +179,13 @@ $("#listingForm").addEventListener("submit", async e => {
 
     toast("بابەتەکە بە سەرکەوتوویی بڵاوکرایەوە.");
 
+
   } catch (error) {
     console.error("Publishing listing failed:", error);
     toast(error.message || "هەڵە لە بڵاوکردنەوەی بابەت.");
+  }
 });
+
 $("#itemImage").addEventListener("change", () => {
   const file = $("#itemImage").files[0];
   const preview = $("#imagePreview");
