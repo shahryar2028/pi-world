@@ -1,0 +1,18 @@
+
+{
+  "name": "pi-world-staging",
+  "main": "src/src/index.js",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pi-world-staging-db",
+      "database_id": "537ff13b-7019-42dd-a3cf-b0336b28d56d"
+    }
+  ]
+}
